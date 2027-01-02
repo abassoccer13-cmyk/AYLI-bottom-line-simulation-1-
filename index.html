@@ -3254,8 +3254,9 @@ function makeNet(room,kind){
   es.onerror=()=>{ok=false;fire();if(es.readyState==2){clearTimeout(tm0);tm0=setTimeout(link,2000)}};es.onopen=()=>{ok=true;fire()}};link();
   /* phones drop the line when they lock, so open a fresh one when they wake */
   const wake=()=>{if(document.visibilityState=='visible'&&Date.now()-last>1500)link()};document.addEventListener('visibilitychange',wake);addEventListener('online',wake);addEventListener('pageshow',wake);
-  const send=async(p,v)=>{try{const r=await fetch(base+(p?'/'+p:'')+'.json',{method:v==null?'DELETE':'PUT',body:v==null?undefined:JSON.stringify(v)});if(!r.ok)throw 0;if(pend.get(p)===v)pend.delete(p)}catch{ok=false;fire();setTimeout(()=>pend.get(p)===v&&send(p,v),1500)}};
-  net.set=(p,v)=>{tree=apply(tree,p,v==null?null:structuredClone(v));pend.set(p,v);fire();send(p,v)};net.close=()=>{shutd=true;clearTimeout(tm0);es.close();document.removeEventListener('visibilitychange',wake);removeEventListener('online',wake);removeEventListener('pageshow',wake)}}
+  /* one save at a time for each path, always the newest, so a slow save can never undo a newer one */
+  const busy=new Set,send=async p=>{if(busy.has(p))return;busy.add(p);while(pend.has(p)){const v=pend.get(p);try{const r=await fetch(base+(p?'/'+p:'')+'.json',{method:v==null?'DELETE':'PUT',body:v==null?undefined:JSON.stringify(v)});if(!r.ok)throw 0;if(pend.get(p)===v)pend.delete(p)}catch{ok=false;fire();await new Promise(r=>setTimeout(r,1500))}}busy.delete(p)};
+  net.set=(p,v)=>{tree=apply(tree,p,v==null?null:structuredClone(v));pend.set(p,v);fire();send(p)};net.close=()=>{shutd=true;clearTimeout(tm0);es.close();document.removeEventListener('visibilitychange',wake);removeEventListener('online',wake);removeEventListener('pageshow',wake)}}
  return net}
 
 
@@ -3726,8 +3727,9 @@ function makeNet(room,kind){
   es.onerror=()=>{ok=false;fire();if(es.readyState==2){clearTimeout(tm0);tm0=setTimeout(link,2000)}};es.onopen=()=>{ok=true;fire()}};link();
   /* phones drop the line when they lock, so open a fresh one when they wake */
   const wake=()=>{if(document.visibilityState=='visible'&&Date.now()-last>1500)link()};document.addEventListener('visibilitychange',wake);addEventListener('online',wake);addEventListener('pageshow',wake);
-  const send=async(p,v)=>{try{const r=await fetch(base+(p?'/'+p:'')+'.json',{method:v==null?'DELETE':'PUT',body:v==null?undefined:JSON.stringify(v)});if(!r.ok)throw 0;if(pend.get(p)===v)pend.delete(p)}catch{ok=false;fire();setTimeout(()=>pend.get(p)===v&&send(p,v),1500)}};
-  net.set=(p,v)=>{tree=apply(tree,p,v==null?null:structuredClone(v));pend.set(p,v);fire();send(p,v)};net.close=()=>{shutd=true;clearTimeout(tm0);es.close();document.removeEventListener('visibilitychange',wake);removeEventListener('online',wake);removeEventListener('pageshow',wake)}}
+  /* one save at a time for each path, always the newest, so a slow save can never undo a newer one */
+  const busy=new Set,send=async p=>{if(busy.has(p))return;busy.add(p);while(pend.has(p)){const v=pend.get(p);try{const r=await fetch(base+(p?'/'+p:'')+'.json',{method:v==null?'DELETE':'PUT',body:v==null?undefined:JSON.stringify(v)});if(!r.ok)throw 0;if(pend.get(p)===v)pend.delete(p)}catch{ok=false;fire();await new Promise(r=>setTimeout(r,1500))}}busy.delete(p)};
+  net.set=(p,v)=>{tree=apply(tree,p,v==null?null:structuredClone(v));pend.set(p,v);fire();send(p)};net.close=()=>{shutd=true;clearTimeout(tm0);es.close();document.removeEventListener('visibilitychange',wake);removeEventListener('online',wake);removeEventListener('pageshow',wake)}}
  return net}
 
 
@@ -4114,8 +4116,9 @@ function makeNet(room,kind){
   es.onerror=()=>{ok=false;fire();if(es.readyState==2){clearTimeout(tm0);tm0=setTimeout(link,2000)}};es.onopen=()=>{ok=true;fire()}};link();
   /* phones drop the line when they lock, so open a fresh one when they wake */
   const wake=()=>{if(document.visibilityState=='visible'&&Date.now()-last>1500)link()};document.addEventListener('visibilitychange',wake);addEventListener('online',wake);addEventListener('pageshow',wake);
-  const send=async(p,v)=>{try{const r=await fetch(base+(p?'/'+p:'')+'.json',{method:v==null?'DELETE':'PUT',body:v==null?undefined:JSON.stringify(v)});if(!r.ok)throw 0;if(pend.get(p)===v)pend.delete(p)}catch{ok=false;fire();setTimeout(()=>pend.get(p)===v&&send(p,v),1500)}};
-  net.set=(p,v)=>{tree=apply(tree,p,v==null?null:structuredClone(v));pend.set(p,v);fire();send(p,v)};net.close=()=>{shutd=true;clearTimeout(tm0);es.close();document.removeEventListener('visibilitychange',wake);removeEventListener('online',wake);removeEventListener('pageshow',wake)}}
+  /* one save at a time for each path, always the newest, so a slow save can never undo a newer one */
+  const busy=new Set,send=async p=>{if(busy.has(p))return;busy.add(p);while(pend.has(p)){const v=pend.get(p);try{const r=await fetch(base+(p?'/'+p:'')+'.json',{method:v==null?'DELETE':'PUT',body:v==null?undefined:JSON.stringify(v)});if(!r.ok)throw 0;if(pend.get(p)===v)pend.delete(p)}catch{ok=false;fire();await new Promise(r=>setTimeout(r,1500))}}busy.delete(p)};
+  net.set=(p,v)=>{tree=apply(tree,p,v==null?null:structuredClone(v));pend.set(p,v);fire();send(p)};net.close=()=>{shutd=true;clearTimeout(tm0);es.close();document.removeEventListener('visibilitychange',wake);removeEventListener('online',wake);removeEventListener('pageshow',wake)}}
  return net}
 
 
@@ -4554,8 +4557,9 @@ function makeNet(room,kind){
   es.onerror=()=>{ok=false;fire();if(es.readyState==2){clearTimeout(tm0);tm0=setTimeout(link,2000)}};es.onopen=()=>{ok=true;fire()}};link();
   /* phones drop the line when they lock, so open a fresh one when they wake */
   const wake=()=>{if(document.visibilityState=='visible'&&Date.now()-last>1500)link()};document.addEventListener('visibilitychange',wake);addEventListener('online',wake);addEventListener('pageshow',wake);
-  const send=async(p,v)=>{try{const r=await fetch(base+(p?'/'+p:'')+'.json',{method:v==null?'DELETE':'PUT',body:v==null?undefined:JSON.stringify(v)});if(!r.ok)throw 0;if(pend.get(p)===v)pend.delete(p)}catch{ok=false;fire();setTimeout(()=>pend.get(p)===v&&send(p,v),1500)}};
-  net.set=(p,v)=>{tree=apply(tree,p,v==null?null:structuredClone(v));pend.set(p,v);fire();send(p,v)};net.close=()=>{shutd=true;clearTimeout(tm0);es.close();document.removeEventListener('visibilitychange',wake);removeEventListener('online',wake);removeEventListener('pageshow',wake)}}
+  /* one save at a time for each path, always the newest, so a slow save can never undo a newer one */
+  const busy=new Set,send=async p=>{if(busy.has(p))return;busy.add(p);while(pend.has(p)){const v=pend.get(p);try{const r=await fetch(base+(p?'/'+p:'')+'.json',{method:v==null?'DELETE':'PUT',body:v==null?undefined:JSON.stringify(v)});if(!r.ok)throw 0;if(pend.get(p)===v)pend.delete(p)}catch{ok=false;fire();await new Promise(r=>setTimeout(r,1500))}}busy.delete(p)};
+  net.set=(p,v)=>{tree=apply(tree,p,v==null?null:structuredClone(v));pend.set(p,v);fire();send(p)};net.close=()=>{shutd=true;clearTimeout(tm0);es.close();document.removeEventListener('visibilitychange',wake);removeEventListener('online',wake);removeEventListener('pageshow',wake)}}
  return net}
 
 
